@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://kit.fontawesome.com/e062e6c459.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="style.css">
+    <title>Weather App</title>
+</head>
+<body>
+
+    <!--Main card section-->
+    <div class="card">
+
+        <!--------Error Alert-------->
+        <div class="error">
+            <p>Invalid city name!</p>
+        </div>
+
+        <!--search bar-->
+        <div class="search">
+            <input type="text" placeholder="enter the city name" spellcheck="false">
+            <button><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+
+        <!----Weather------->
+        <div class="weather">
+            <img src="images/rain.png" alt="rain" class="weather-icon">
+            <h1 class="temp">22°C</h1>
+            <h2 class="city">Compton</h2>
+
+            <!----Humidity and wind------->
+            <div class="details">
+                <div class="col">
+                    <img src="images/humidity.png" alt="">
+                    <div>
+                        <p class="humidity">50%</p>
+                        <p>humidity</p>
+                    </div>
+                </div>
+
+                 <div class="col">
+                    <img src="images/wind.png" alt="">
+                    <div>
+                        <p class="wind">15kmph</p>
+                        <p>Wind Speed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-------JS-Script-------->
+    <script>
+
+        const apiKey = "347d869f554c52f8463a13e13e5d4799    ";
+        const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+        //search event vairables 
+        const searchBox = document.querySelector(".search input");
+        const searchBtn = document.querySelector(".search button");
+
+        //weather image variable
+        const weatherIcon = document.querySelector(".weather-icon");
+        
+        //fetch the weather data and display
+        async function checkWeather(city){
+            try{
+                const response = await fetch(apiUrl + city + `&appid=${apiKey}`);
+                var data = await response.json(); 
+                console.log("Successfuly fetched!")
+                console.log(data);
+
+                //----display error message--------
+                if(response.status == 404){
+                    document.querySelector(".error").style.display = "block";
+                    document.querySelector(".weather").style.display = "none";
+                }else{
+
+                        document.querySelector(".error").style.display = "none";
+                        document.querySelector(".temp").innerHTML = Math.round(data.main.temp)+"°C";
+                        document.querySelector(".city").innerHTML = data.name;
+                        document.querySelector(".humidity").innerHTML = data.main.humidity +"%";
+                        document.querySelector(".wind").innerHTML = data.wind.speed +"kmph";
+
+                        //change the weather icon
+                        try {
+                            if(data.weather[0].main == "Clouds"){
+                                weatherIcon.src = "images/clouds.png";  
+
+                            }else if(data.weather[0].main == "Clear"){
+                                weatherIcon.src = "images/clear.png";
+
+                            }else if(data.weather[0].main == "Rain"){
+                                weatherIcon.src = "images/rain.png";
+
+                            }else if(data.weather[0].main == "Drizzle"){
+                                weatherIcon.src = "images/drizzle.png";
+
+                            }else if(data.weather[0].main == "Mist"){
+                                weatherIcon.src = "images/mist.png";
+                            }
+
+                            //display the weather after search
+                            document.querySelector(".weather").style.display = "block";
+
+                        }catch(error){
+                            console.error(`Not change the weather icon ${error}`);
+                        }
+                    }
+            }catch(error){
+                console.error(`not fetch the data correctly! ${error}`);
+            }  
+        }
+
+        //Search button click event
+        try{
+            searchBtn.addEventListener('click', ()=>{
+            checkWeather(searchBox.value);
+            });
+        }catch(error){
+            console.log(`search button not function${error}`);
+        }
+
+    </script>
+</body>
+</html>
